@@ -22,6 +22,13 @@ docker compose up -d --build
 
 Update: `git pull && docker compose up -d --build`.
 
+### Portainer
+
+1. *Images → Build a new image → Upload*: upload `wichtel-src.tar.gz` (from `git archive --format=tar.gz -o wichtel-src.tar.gz HEAD`), image name `wichtel:latest`.
+2. *Stacks → Add stack → Web editor*: paste [docker-compose.portainer.yml](docker-compose.portainer.yml),
+   add the variables (`WICHTEL_DOMAIN`, `SMTP_*`, …) under *Environment variables*, deploy.
+3. After an update: rebuild the image the same way, then *Stack → Update the stack*.
+
 ## Run without Docker
 
 ```bash
