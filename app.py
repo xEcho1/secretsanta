@@ -493,7 +493,8 @@ def _group_form_values(form):
         listed=1 if form.get("listed") else 0,
         guest_join=1 if form.get("guest_join") else 0,
         single_cycle=1 if form.get("single_cycle") else 0,
-        remind_days=",".join(str(d) for d in reminders.parse_days(form.get("remind_days", ""))),
+        remind_days=",".join(str(d) for d in reminders.parse_days(
+            form.get("remind_days") or f"{form.get('remind_1', '')},{form.get('remind_2', '')}")[:2]),
         auto_nudge=1 if form.get("auto_nudge") else 0,
     )
 

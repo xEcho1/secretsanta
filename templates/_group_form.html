@@ -18,9 +18,16 @@
 <label class="check"><input type="checkbox" name="single_cycle" value="1" {{ 'checked' if grp.single_cycle }}> {{ _('Draw one big circle (A → B → C → … → A), no mutual pairs') }}</label>
 <fieldset>
   <legend>✉ {{ _('E-mail reminders') }}</legend>
-  <label>{{ _('Remind everyone this many days before the gift exchange (comma-separated, 0 = on the day)') }}
-    <input name="remind_days" value="{{ grp.remind_days }}" placeholder="7,1" pattern="[0-9 ,;]*">
-  </label>
+  {% set rd = (grp.remind_days or '').split(',') | reject('equalto', '') | list %}
+  <div class="grid2">
+    <label>{{ _('First reminder') }}
+      <input type="number" name="remind_1" min="0" max="60" value="{{ rd[0] if rd|length > 0 }}" placeholder="7">
+    </label>
+    <label>{{ _('Second reminder') }}
+      <input type="number" name="remind_2" min="0" max="60" value="{{ rd[1] if rd|length > 1 }}" placeholder="1">
+    </label>
+  </div>
+  <p class="muted small">{{ _('Days before the gift exchange. 0 = on the day itself, empty = no reminder.') }}</p>
   <label class="check"><input type="checkbox" name="auto_nudge" value="1" {{ 'checked' if grp.auto_nudge }}> {{ _('Automatically remind people who have not revealed their draw or whose wishlist is empty') }}</label>
   {% if not mail_enabled %}<p class="muted small">⚠ {{ _('E-mail is not configured on this server, so no reminders will be sent.') }}</p>{% endif %}
 </fieldset>

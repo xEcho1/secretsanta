@@ -45,7 +45,7 @@
       </form>
     </div>
     <p class="muted small">
-      {% if grp.remind_days and grp.exchange_date %}{{ _('Automatic reminder %(days)s day(s) before the gift exchange.', days=grp.remind_days) }}{% endif %}
+      {% if grp.remind_days and grp.exchange_date %}{{ _('Automatic reminder %(days)s day(s) before the gift exchange.', days=grp.remind_days|replace(',', ' & ')) }}{% endif %}
       {% if grp.auto_nudge %}{{ _('Automatic nudges are on.') }}{% endif %}
     </p>
   {% endif %}
