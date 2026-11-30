@@ -78,7 +78,7 @@ Nothing is sent twice; people without an e-mail address are skipped.
 | `BEHIND_PROXY` | `1` behind nginx/Caddy/Traefik |
 | `DEFAULT_LANG` | `de` or `en` |
 | `ADMIN_EMAIL` | This address becomes admin when registering |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`starttls`/`ssl`/`none`), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Optional e-mail |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`starttls`/`ssl`/`none`), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` (sender address, or `Name <address>`), `SMTP_FROM_NAME` (displayed sender name) | Optional e-mail |
 | `REMINDERS` | `1`/`0` – automatic reminders on/off |
 | `REMINDER_HOUR` | Earliest hour for automatic reminders (local time) |
 | `REAL_IP_HEADER` | Header with the real client IP, e.g. `CF-Connecting-IP` |

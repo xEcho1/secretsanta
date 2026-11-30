@@ -5,12 +5,20 @@ import smtplib
 import ssl
 import threading
 from email.message import EmailMessage
+from email.utils import formataddr, parseaddr
 
 log = logging.getLogger("wichtel.mail")
 
 
 def configured():
     return bool(os.environ.get("SMTP_HOST"))
+
+
+def sender_header():
+    """From header. SMTP_FROM is "addr" or "Name <addr>"; SMTP_FROM_NAME overrides the displayed name."""
+    name, addr = parseaddr(os.environ.get("SMTP_FROM") or os.environ.get("SMTP_USER") or "")
+    name = os.environ.get("SMTP_FROM_NAME") or name
+    return formataddr((name, addr)) if name else addr
 
 
 def send_test(to):
@@ -25,7 +33,7 @@ def _send_now(batch, raise_errors=False):
     port = int(os.environ.get("SMTP_PORT", "587"))
     security = os.environ.get("SMTP_SECURITY", "starttls").lower()  # starttls | ssl | none
     user = os.environ.get("SMTP_USER")
-    sender = os.environ.get("SMTP_FROM") or user
+    sender = sender_header()
     ctx = ssl.create_default_context()
     try:
         if security == "ssl":
