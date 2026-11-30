@@ -33,12 +33,16 @@
 {% endif %}
 
 <section class="box" id="wishlist">
-  <h2>📝 {{ _('My wishlist') }}</h2>
-  <p class="muted">{{ _('Only the person who draws you can see this.') }}</p>
-  <form method="post" action="{{ url_for('personal_wishlist', token=tok) }}">
+  <h2 class="with-state">📝 {{ _('My wishlist') }}
+    <span class="save-state" data-state="saved" aria-live="polite"
+          data-saved="{{ _('Saved') }}" data-dirty="{{ _('Unsaved changes') }}"
+          data-saving="{{ _('Saving…') }}" data-error="{{ _('Not saved – will retry') }}">{{ _('Saved') }}</span>
+  </h2>
+  <p class="muted">{{ _('Only the person who draws you can see this. Changes are saved automatically.') }}</p>
+  <form method="post" action="{{ url_for('personal_wishlist', token=tok) }}" class="autosave">
     {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.path }}">
     {{ m.wishlist_field(mem.wishlist, ctx.prev_wishlists) }}
-    <button class="btn">{{ _('Save wishlist') }}</button>
+    <noscript><button class="btn">{{ _('Save wishlist') }}</button></noscript>
   </form>
 </section>
 

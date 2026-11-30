@@ -286,6 +286,12 @@ DE = {
         "Hallo %(name)s,\n\ndeine Wunschliste für \"%(group)s\" ist noch leer. Hilf deinem Wichtel und trag ein paar Ideen ein:\n%(link)s\n",
     "Remind empty wishlists (%(n)s)": "An leere Wunschlisten erinnern (%(n)s)",
     "Close": "Schließen",
+    "Saved": "Gespeichert",
+    "Unsaved changes": "Ungespeicherte Änderungen",
+    "Saving…": "Speichert…",
+    "Not saved – will retry": "Nicht gespeichert – neuer Versuch folgt",
+    "Only the person who draws you can see this. Changes are saved automatically.":
+        "Nur die Person, die dich zieht, kann das sehen. Änderungen werden automatisch gespeichert.",
     "Language": "Sprache",
     "After the draw you can send anonymous messages to the person you drew here, e.g. to ask about sizes or wishes. Your own Wichtel can write to you too, without revealing who they are.":
         "Nach der Auslosung kannst du hier der Person, die du gezogen hast, anonym Nachrichten schreiben, z. B. um nach Größen oder Wünschen zu fragen. Auch dein eigener Wichtel kann dir schreiben, ohne sich zu verraten.",

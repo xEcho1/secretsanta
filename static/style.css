@@ -83,6 +83,16 @@ form.inline { display: inline; }
 .flash-error { border-color: var(--red); background: rgba(179,38,46,.1); }
 .flash-info { border-color: var(--gold); background: rgba(184,137,43,.1); }
 
+/* autosave status next to a heading: coloured dot + short text */
+h2.with-state { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.save-state { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 400; color: var(--muted); }
+.save-state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+.save-state[data-state="dirty"]::before { background: var(--gold); }
+.save-state[data-state="saving"]::before { background: var(--gold); animation: pulse 1s ease-in-out infinite; }
+.save-state[data-state="error"] { color: var(--red); }
+.save-state[data-state="error"]::before { background: var(--red); }
+@keyframes pulse { 50% { opacity: .3; } }
+
 /* flash messages as overlay toasts, always visible regardless of scroll position */
 .toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1000;
           width: min(520px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }

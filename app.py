@@ -662,6 +662,8 @@ def personal_wishlist(token):
     get_db().execute("UPDATE memberships SET wishlist = ? WHERE id = ?",
                      (request.form.get("wishlist", "")[:5000], mem["id"]))
     get_db().commit()
+    if request.form.get("autosave"):  # background save from app.js (fetch / sendBeacon)
+        return {"ok": True}
     flash(_("Wishlist saved."), "success")
     return redirect(safe_next(url_for("personal", token=token)))
 
