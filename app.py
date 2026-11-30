@@ -691,15 +691,22 @@ def personal_message(token):
             a = conn.execute("SELECT * FROM assignments WHERE receiver_id = ?", (mem["id"],)).fetchone()
             other_id = a["giver_id"] if a else None
         if a:
+            # one notification per burst: skip it if this sender already wrote the last message < 15 min ago
+            prev = conn.execute(
+                """SELECT sender, created_at > datetime('now', '-15 minutes') AS recent
+                   FROM messages WHERE giver_id = ? ORDER BY id DESC LIMIT 1""", (a["giver_id"],)).fetchone()
+            notify = not (prev and prev["sender"] == role and prev["recent"])
             conn.execute("INSERT INTO messages(giver_id, sender, body) VALUES (?, ?, ?)",
                          (a["giver_id"], role, body))
             conn.commit()
             other = get_member(other_id)
-            grp = get_group(mem["group_id"])
-            who = tr(other, "your Wichtel (anonymous)") if role == "santa" else tr(other, "the person you are gifting")
-            mailer.send(other["email"], tr(other, "New message in %(group)s", group=grp["name"]),
-                        tr(other, "You have a new message from %(who)s:\n\n%(body)s\n\nReply here: %(link)s\n",
-                          who=who, body=body, link=personal_link(other["token"])))
+            if notify and other["email"]:
+                grp = get_group(mem["group_id"])
+                who = tr(other, "your Wichtel") if role == "santa" else tr(other, "the person you are gifting")
+                # no message text in the mail: keeps it private and avoids user-written links that trip spam filters
+                mailer.send(other["email"], tr(other, "New message in %(group)s", group=grp["name"]),
+                            tr(other, "Hello %(name)s,\n\nyou have a new anonymous message from %(who)s in the Wichtel group \"%(group)s\".\n\nRead and reply here:\n%(link)s\n",
+                               name=other["name"], who=who, group=grp["name"], link=personal_link(other["token"])))
             if request.form.get("ajax"):
                 return {"ok": True}
             flash(_("Message sent."), "success")

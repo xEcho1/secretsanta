@@ -238,8 +238,8 @@ DE = {
         "Nach der Auslosung kannst du nicht austreten. Bitte den Wichtelmaster, die Auslosung zurückzusetzen.",
     "You do not know who it is – but you can answer questions.":
         "Du weißt nicht, wer es ist – kannst aber Fragen beantworten.",
-    "You have a new message from %(who)s:\n\n%(body)s\n\nReply here: %(link)s\n":
-        "Du hast eine neue Nachricht von %(who)s:\n\n%(body)s\n\nHier antworten: %(link)s\n",
+    "Hello %(name)s,\n\nyou have a new anonymous message from %(who)s in the Wichtel group \"%(group)s\".\n\nRead and reply here:\n%(link)s\n":
+        "Hallo %(name)s,\n\ndu hast eine neue anonyme Nachricht von %(who)s in der Wichtelgruppe \"%(group)s\".\n\nHier lesen und antworten:\n%(link)s\n",
     "You have been accepted into %(group)s": "Du wurdest in %(group)s aufgenommen",
     "You joined the group!": "Du bist der Gruppe beigetreten!",
     "You left the group.": "Du hast die Gruppe verlassen.",
@@ -266,7 +266,7 @@ DE = {
     "pending": "offen",
     "public": "öffentlich",
     "the person you are gifting": "der Person, die du beschenkst",
-    "your Wichtel (anonymous)": "deinem Wichtel (anonym)",
+    "your Wichtel": "deinem Wichtel",
     "…or join without an account": "…oder ohne Konto beitreten",
     # reminders
     "%(n)s reminder(s) are being sent.": "%(n)s Erinnerung(en) werden verschickt.",

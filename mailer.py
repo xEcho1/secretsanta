@@ -5,7 +5,7 @@ import smtplib
 import ssl
 import threading
 from email.message import EmailMessage
-from email.utils import formataddr, parseaddr
+from email.utils import formataddr, formatdate, make_msgid, parseaddr
 
 log = logging.getLogger("wichtel.mail")
 
@@ -49,6 +49,10 @@ def _send_now(batch, raise_errors=False):
             msg["From"] = sender
             msg["To"] = to
             msg["Subject"] = subject
+            # headers spam filters expect from well-behaved automated mail
+            msg["Date"] = formatdate(localtime=True)
+            msg["Message-ID"] = make_msgid(domain=parseaddr(sender)[1].rpartition("@")[2] or None)
+            msg["Auto-Submitted"] = "auto-generated"
             msg.set_content(body)
             try:
                 s.send_message(msg)
