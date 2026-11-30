@@ -47,14 +47,15 @@
 </section>
 
 {% if ctx.assignment and ctx.assignment.viewed_at or ctx.has_santa %}
-<section class="box" id="chat">
+<section class="box" id="chat" data-poll="{{ url_for('personal_messages', token=tok) }}"
+         data-empty="{{ _('No messages yet.') }}" data-error="{{ _('Message could not be sent. Please try again.') }}">
   <h2>💬 {{ _('Anonymous messages') }}</h2>
   <div class="grid2">
     {% if ctx.assignment and ctx.assignment.viewed_at %}
     <div>
       <h3>{{ _('With %(name)s', name=ctx.receiver.name) }}</h3>
       <p class="muted small">{{ _('They do not know it is you.') }}</p>
-      <div class="chat">
+      <div class="chat" data-kind="santa">
         {% for msg in ctx.msgs_santa %}
           <div class="msg {{ 'mine' if msg.sender == 'santa' }}">{{ msg.body|linkify }}<span>{{ msg.created_at[:16] }}</span></div>
         {% else %}<p class="muted small">{{ _('No messages yet.') }}</p>{% endfor %}
@@ -70,7 +71,7 @@
     <div>
       <h3>{{ _('With your secret Wichtel') }}</h3>
       <p class="muted small">{{ _('You do not know who it is – but you can answer questions.') }}</p>
-      <div class="chat">
+      <div class="chat" data-kind="giftee">
         {% for msg in ctx.msgs_giftee %}
           <div class="msg {{ 'mine' if msg.sender == 'giftee' }}">{{ msg.body|linkify }}<span>{{ msg.created_at[:16] }}</span></div>
         {% else %}<p class="muted small">{{ _('No messages yet.') }}</p>{% endfor %}

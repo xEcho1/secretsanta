@@ -62,6 +62,78 @@ document.querySelectorAll('form.autosave').forEach(function (form) {
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
 });
 
+// Anonymous chat: send without reloading and poll for new messages
+document.querySelectorAll('section[data-poll]').forEach(function (sec) {
+  var POLL_MS = 5000;
+  var boxes = {};
+  sec.querySelectorAll('.chat[data-kind]').forEach(function (c) { boxes[c.dataset.kind] = c; });
+  var last = {};  // kind -> rendered message ids joined, to skip needless redraws
+
+  var render = function (kind, msgs) {
+    var box = boxes[kind];
+    if (!box) return;
+    var sig = msgs.map(function (m) { return m.id; }).join(',');
+    if (last[kind] === sig) return;
+    var atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.innerHTML = '';
+    if (!msgs.length) {
+      var p = document.createElement('p'); p.className = 'muted small'; p.textContent = sec.dataset.empty; box.appendChild(p);
+    }
+    msgs.forEach(function (m) {
+      var d = document.createElement('div');
+      d.className = 'msg' + (m.mine ? ' mine' : '');
+      d.innerHTML = m.html;  // escaped + linkified on the server
+      var t = document.createElement('span'); t.textContent = m.time; d.appendChild(t);
+      box.appendChild(d);
+    });
+    if (atBottom || last[kind] === undefined || (msgs.length && msgs[msgs.length - 1].mine)) box.scrollTop = box.scrollHeight;
+    last[kind] = sig;
+  };
+  var poll = function () {
+    return fetch(sec.dataset.poll, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) { if (data) Object.keys(data).forEach(function (k) { render(k, data[k]); }); })
+      .catch(function () {});
+  };
+
+  Object.keys(boxes).forEach(function (k) { boxes[k].scrollTop = boxes[k].scrollHeight; });
+  poll();
+  setInterval(function () { if (document.visibilityState === 'visible') poll(); }, POLL_MS);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') poll(); });
+
+  sec.querySelectorAll('form.chat-form').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = form.querySelector('input[name="body"]');
+      var btn = form.querySelector('button');
+      if (!input.value.trim()) return;
+      var fd = new FormData(form); fd.append('ajax', '1');
+      btn.disabled = true;
+      fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); input.value = ''; return poll(); })
+        .catch(function () { alert(sec.dataset.error); })
+        .finally(function () { btn.disabled = false; input.focus(); });
+    });
+  });
+});
+
+// Keep the scroll position when a form posts and the server redirects back to the same page
+(function () {
+  var KEY = 'wichtel-scroll';
+  document.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;  // cancelled (confirm dialog, autosave, ajax chat)
+    try { sessionStorage.setItem(KEY, JSON.stringify({ path: location.pathname, y: window.scrollY, t: Date.now() })); } catch (_) {}
+  });
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (_) {}
+  if (saved && saved.path === location.pathname && Date.now() - saved.t < 15000) {
+    var restore = function () { window.scrollTo(0, saved.y); };
+    restore();
+    window.addEventListener('load', restore);
+    setTimeout(restore, 50);  // after the browser's own #anchor jump
+  }
+})();
+
 // Copy buttons: data-copy="..." or the input next to the button
 document.querySelectorAll('.copy').forEach(function (btn) {
   btn.addEventListener('click', function () {

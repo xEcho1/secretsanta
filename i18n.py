@@ -286,6 +286,7 @@ DE = {
         "Hallo %(name)s,\n\ndeine Wunschliste für \"%(group)s\" ist noch leer. Hilf deinem Wichtel und trag ein paar Ideen ein:\n%(link)s\n",
     "Remind empty wishlists (%(n)s)": "An leere Wunschlisten erinnern (%(n)s)",
     "Close": "Schließen",
+    "Message could not be sent. Please try again.": "Nachricht konnte nicht gesendet werden. Bitte versuche es noch einmal.",
     "Saved": "Gespeichert",
     "Unsaved changes": "Ungespeicherte Änderungen",
     "Saving…": "Speichert…",

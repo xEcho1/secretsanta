@@ -700,8 +700,23 @@ def personal_message(token):
             mailer.send(other["email"], tr(other, "New message in %(group)s", group=grp["name"]),
                         tr(other, "You have a new message from %(who)s:\n\n%(body)s\n\nReply here: %(link)s\n",
                           who=who, body=body, link=personal_link(other["token"])))
+            if request.form.get("ajax"):
+                return {"ok": True}
             flash(_("Message sent."), "success")
+    if request.form.get("ajax"):
+        return {"ok": False}, 400
     return redirect(safe_next(url_for("personal", token=token)) + "#chat")
+
+
+@app.route("/p/<token>/messages")
+def personal_messages(token):
+    """Both anonymous conversations as JSON, polled by app.js so new messages appear without reloading."""
+    ctx = membership_context(_mem_by_token(token))
+
+    def pack(rows, me):
+        return [dict(id=r["id"], mine=r["sender"] == me, html=str(linkify(r["body"])), time=r["created_at"][:16])
+                for r in rows]
+    return {"santa": pack(ctx["msgs_santa"], "santa"), "giftee": pack(ctx["msgs_giftee"], "giftee")}
 
 
 # --------------------------------------------------------------------------- group management (wichtelmaster)
