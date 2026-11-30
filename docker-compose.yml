@@ -1,0 +1,38 @@
+# Homelab setup: Cloudflare Tunnel -> Traefik (web:80) -> wichtel:8000
+services:
+  wichtel:
+    build: .
+    image: wichtel:latest
+    container_name: wichtel
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - TZ=Europe/Berlin
+      - DATA_DIR=/data
+      - BASE_URL=https://${WICHTEL_DOMAIN}
+      - BEHIND_PROXY=1
+      - COOKIE_SECURE=1
+      - REAL_IP_HEADER=CF-Connecting-IP
+    volumes:
+      - ./data:/data
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+
+      - "traefik.http.routers.wichtel.rule=Host(`${WICHTEL_DOMAIN}`)"
+      - "traefik.http.routers.wichtel.entrypoints=websecure"
+      - "traefik.http.routers.wichtel.tls=true"
+      - "traefik.http.routers.wichtel.tls.certresolver=cloudflare"
+
+      - "traefik.http.services.wichtel.loadbalancer.server.port=8000"
+
+      # HTTP entrypoint for Cloudflare Tunnel -> Traefik:80
+      - "traefik.http.routers.wichtel-http.rule=Host(`${WICHTEL_DOMAIN}`)"
+      - "traefik.http.routers.wichtel-http.entrypoints=web"
+      - "traefik.http.routers.wichtel-http.service=wichtel"
+
+networks:
+  proxy:
+    external: true

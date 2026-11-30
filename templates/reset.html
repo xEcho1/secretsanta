@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+<div class="narrow box">
+  <h1>{{ _('Choose a new password') }}</h1>
+  <form method="post">
+    {{ m.csrf() }}
+    <label>{{ _('Password') }} <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label>{{ _('Repeat password') }} <input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn">{{ _('Save') }}</button>
+  </form>
+</div>
+{% endblock %}

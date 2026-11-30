@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Users') }} · {% endblock %}
+{% block content %}
+{% include "_admin_nav.html" %}
+<form method="get" class="searchrow">
+  <input name="q" value="{{ q }}" placeholder="{{ _('Search name or e-mail') }}">
+  <button class="btn btn-ghost">{{ _('Search') }}</button>
+</form>
+<div class="box tablewrap">
+<table>
+  <thead><tr><th>{{ _('Name') }}</th><th>{{ _('E-mail') }}</th><th>{{ _('Groups') }}</th><th>{{ _('Registered') }}</th><th></th></tr></thead>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.name }} {% if u.is_admin %}<span class="tag tag-gold">{{ _('Admin') }}</span>{% endif %}</td>
+    <td class="muted">{{ u.email }}</td>
+    <td>{{ u.n_groups }}</td>
+    <td class="muted small">{{ u.created_at[:10] }}</td>
+    <td class="right"><a href="{{ url_for('admin_user_edit', uid=u.id) }}">{{ _('Edit') }}</a></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

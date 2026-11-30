@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ _('Forgot your password?') }} · {% endblock %}
+{% block content %}
+<div class="narrow box">
+  <h1>{{ _('Forgot your password?') }}</h1>
+  {% if mail_enabled %}
+  <form method="post">
+    {{ m.csrf() }}
+    <label>{{ _('E-mail') }} <input type="email" name="email" required autofocus></label>
+    <button class="btn">{{ _('Send reset link') }}</button>
+  </form>
+  {% else %}
+  <p>{{ _('E-mail is not set up on this server. Please ask a site administrator to set a new password for you.') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

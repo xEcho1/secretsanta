@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ _('Log in') }} · {% endblock %}
+{% block content %}
+<div class="narrow box">
+  <h1>{{ _('Log in') }}</h1>
+  <form method="post">
+    {{ m.csrf() }}{{ m.next_field() }}
+    <label>{{ _('E-mail') }} <input type="email" name="email" required autofocus autocomplete="email"></label>
+    <label>{{ _('Password') }} <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn">{{ _('Log in') }}</button>
+  </form>
+  <p class="muted">
+    <a href="{{ url_for('forgot') }}">{{ _('Forgot your password?') }}</a>
+    {% if settings.registration_open == '1' %} · <a href="{{ url_for('register', next=request.args.get('next')) }}">{{ _('Register') }}</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

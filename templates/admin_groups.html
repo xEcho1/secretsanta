@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Groups') }} · {% endblock %}
+{% block content %}
+{% include "_admin_nav.html" %}
+<div class="box tablewrap">
+<table>
+  <thead><tr><th>{{ _('Group') }}</th><th>{{ _('Wichtelmaster') }}</th><th>{{ _('Participants') }}</th><th>{{ _('Status') }}</th><th>{{ _('Visibility') }}</th><th></th></tr></thead>
+  {% for gr in groups %}
+  <tr>
+    <td><a href="{{ url_for('group_view', gid=gr.id) }}">{{ gr.name }}</a></td>
+    <td class="muted">{{ gr.masters or '–' }}</td>
+    <td>{{ gr.n_members }}{% if gr.n_pending %} <span class="tag">+{{ gr.n_pending }} {{ _('pending') }}</span>{% endif %}</td>
+    <td>{% if gr.status == 'drawn' %}<span class="tag tag-green">{{ _('Drawn') }}</span>{% else %}<span class="tag">{{ _('Open') }}</span>{% endif %}</td>
+    <td class="small">{{ _('public') if gr.listed else _('invite only') }}</td>
+    <td class="right"><a href="{{ url_for('group_manage', gid=gr.id) }}">⚙ {{ _('Manage') }}</a></td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="muted">{{ _('No groups yet.') }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

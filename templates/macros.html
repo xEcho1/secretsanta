@@ -1,0 +1,18 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro next_field() %}{% if request.args.get('next') %}<input type="hidden" name="next" value="{{ request.args.get('next') }}">{% endif %}{% endmacro %}
+
+{# textarea + "use a previous wishlist" picker #}
+{% macro wishlist_field(value, prev) %}
+  {% if prev %}
+  <label>{{ _('Use a previous wishlist') }}
+    <select class="wish-autofill">
+      <option value="">— {{ _('choose') }} —</option>
+      {% for p in prev %}<option value="{{ loop.index0 }}">{{ p.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <script type="application/json" class="wish-data">{{ prev|tojson }}</script>
+  {% endif %}
+  <label>{{ _('Wishlist') }}
+    <textarea name="wishlist" rows="6" class="wishlist" placeholder="{{ _('One wish per line. Links are fine.') }}">{{ value }}</textarea>
+  </label>
+{% endmacro %}

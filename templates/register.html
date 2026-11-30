@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ _('Register') }} · {% endblock %}
+{% block content %}
+<div class="narrow box">
+  <h1>{{ _('Register') }}</h1>
+  {% if first_user %}<p class="flash flash-info">{{ _('You are the first user and will become site administrator.') }}</p>{% endif %}
+  <form method="post">
+    {{ m.csrf() }}{{ m.next_field() }}
+    <label>{{ _('Name') }} <input name="name" required maxlength="80" value="{{ form.get('name', '') }}" autocomplete="name"></label>
+    <label>{{ _('E-mail') }} <input type="email" name="email" required value="{{ form.get('email', '') }}" autocomplete="email"></label>
+    <label>{{ _('Password') }} <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label>{{ _('Repeat password') }} <input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn">{{ _('Create account') }}</button>
+  </form>
+  <p class="muted">{{ _('Already registered?') }} <a href="{{ url_for('login', next=request.args.get('next')) }}">{{ _('Log in') }}</a></p>
+</div>
+{% endblock %}

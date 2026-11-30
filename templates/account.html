@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ _('My account') }} · {% endblock %}
+{% block content %}
+<h1>{{ _('My account') }}</h1>
+<div class="grid2">
+  <form method="post" class="box">
+    {{ m.csrf() }}<input type="hidden" name="action" value="profile">
+    <h2>{{ _('Profile') }}</h2>
+    <label>{{ _('Name') }} <input name="name" required value="{{ user.name }}"></label>
+    <label>{{ _('E-mail') }} <input type="email" name="email" required value="{{ user.email }}"></label>
+    <button class="btn">{{ _('Save') }}</button>
+  </form>
+  <form method="post" class="box">
+    {{ m.csrf() }}<input type="hidden" name="action" value="password">
+    <h2>{{ _('Change password') }}</h2>
+    <label>{{ _('Current password') }} <input type="password" name="current" required autocomplete="current-password"></label>
+    <label>{{ _('New password') }} <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label>{{ _('Repeat password') }} <input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn">{{ _('Change password') }}</button>
+  </form>
+</div>
+<form method="post" class="box danger" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ _('Really delete your account?') }}">
+  {{ m.csrf() }}<input type="hidden" name="action" value="delete">
+  <h2>{{ _('Delete account') }}</h2>
+  <p class="muted">{{ _('Your entries in groups that have already been drawn are kept under your name so the draw stays valid.') }}</p>
+  <label>{{ _('Current password') }} <input type="password" name="current" required></label>
+  <button class="btn btn-danger">{{ _('Delete account') }}</button>
+</form>
+{% endblock %}

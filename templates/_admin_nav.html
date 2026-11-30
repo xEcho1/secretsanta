@@ -1,0 +1,6 @@
+<h1>{{ _('Admin') }}</h1>
+<nav class="tabs">
+  <a href="{{ url_for('admin_index') }}" class="{{ 'active' if request.endpoint == 'admin_index' }}">{{ _('Overview') }}</a>
+  <a href="{{ url_for('admin_users') }}" class="{{ 'active' if request.endpoint in ('admin_users', 'admin_user_edit') }}">{{ _('Users') }}</a>
+  <a href="{{ url_for('admin_groups') }}" class="{{ 'active' if request.endpoint == 'admin_groups' }}">{{ _('Groups') }}</a>
+</nav>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ ctx.grp.name }} · {% endblock %}
+{% block content %}
+{% set grp = ctx.grp %}
+{% include "_group_header.html" %}
+<p class="hello">{{ _('Hello %(name)s!', name=ctx.mem.name) }} <span class="muted small">{{ _('This is your personal page. Bookmark it and do not share the link.') }}</span></p>
+{% include "_membership.html" %}
+{% endblock %}

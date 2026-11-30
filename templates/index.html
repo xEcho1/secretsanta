@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not user %}
+<section class="hero">
+  <h1>{{ _('Secret Santa made easy') }}</h1>
+  <p>{{ _('Create a group, invite your friends, draw names – everyone sees only whom they have drawn.') }}</p>
+  <p>
+    <a class="btn" href="{{ url_for('login') }}">{{ _('Log in') }}</a>
+    {% if settings.registration_open == '1' %}<a class="btn btn-ghost" href="{{ url_for('register') }}">{{ _('Register') }}</a>{% endif %}
+  </p>
+</section>
+{% endif %}
+
+{% if mine %}
+<h2>{{ _('My groups') }}</h2>
+<div class="cards">
+  {% for gr in mine %}
+  <a class="card" href="{{ url_for('group_view', gid=gr.id) }}">
+    <h3>{{ gr.name }}</h3>
+    <p class="muted">
+      {% if gr.role == 'master' %}<span class="tag tag-gold">{{ _('Wichtelmaster') }}</span>{% endif %}
+      {% if gr.my_status == 'pending' %}<span class="tag">{{ _('Request pending') }}</span>{% endif %}
+      {% if gr.status == 'drawn' %}<span class="tag tag-green">{{ _('Drawn') }}</span>{% else %}<span class="tag">{{ _('Open') }}</span>{% endif %}
+    </p>
+    {% if gr.exchange_date %}<p class="muted">📅 {{ gr.exchange_date }}</p>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if groups %}
+<h2>{{ _('Groups') }}</h2>
+<div class="cards">
+  {% for gr in groups if gr.id not in mine_ids %}
+  <a class="card" href="{{ url_for('group_view', gid=gr.id) }}">
+    <h3>{{ gr.name }}</h3>
+    <p class="muted">👥 {{ gr.n_members }}
+      {% if gr.budget %} · 💶 {{ gr.budget }}{% endif %}
+      {% if gr.exchange_date %} · 📅 {{ gr.exchange_date }}{% endif %}</p>
+    <p>
+      {% if gr.status == 'drawn' %}<span class="tag tag-green">{{ _('Drawn') }}</span>
+      {% elif gr.join_mode == 'open' %}<span class="tag tag-green">{{ _('Join freely') }}</span>
+      {% elif gr.join_mode == 'approval' %}<span class="tag">{{ _('Join on request') }}</span>
+      {% else %}<span class="tag">{{ _('Closed') }}</span>{% endif %}
+    </p>
+  </a>
+  {% else %}
+  <p class="muted">{{ _('No other groups yet.') }}</p>
+  {% endfor %}
+</div>
+{% elif user and not mine %}
+<p class="muted">{{ _('No groups yet.') }} {% if settings.group_creation == 'all' or user.is_admin %}<a href="{{ url_for('group_new') }}">{{ _('Create the first one!') }}</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

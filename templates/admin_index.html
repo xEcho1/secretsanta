@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ _('Admin') }} · {% endblock %}
+{% block content %}
+{% include "_admin_nav.html" %}
+<div class="stats">
+  <div class="stat"><b>{{ stats.users }}</b><span>{{ _('Users') }}</span></div>
+  <div class="stat"><b>{{ stats.groups }}</b><span>{{ _('Groups') }}</span></div>
+  <div class="stat"><b>{{ stats.drawn }}</b><span>{{ _('Drawn') }}</span></div>
+  <div class="stat"><b>{{ stats.members }}</b><span>{{ _('Participants') }}</span></div>
+</div>
+<form method="post" class="box">
+  {{ m.csrf() }}
+  <h2>{{ _('Site settings') }}</h2>
+  <label>{{ _('Site title') }} <input name="site_title" value="{{ settings.site_title }}" maxlength="60"></label>
+  <label class="check"><input type="checkbox" name="registration_open" value="1" {{ 'checked' if settings.registration_open == '1' }}> {{ _('New users can register') }}</label>
+  <label class="check"><input type="checkbox" name="public_list" value="1" {{ 'checked' if settings.public_list == '1' }}> {{ _('Group list is visible without login') }}</label>
+  <fieldset>
+    <legend>{{ _('Who can create groups?') }}</legend>
+    <label class="radio"><input type="radio" name="group_creation" value="all" {{ 'checked' if settings.group_creation == 'all' }}> {{ _('All registered users') }}</label>
+    <label class="radio"><input type="radio" name="group_creation" value="admins" {{ 'checked' if settings.group_creation == 'admins' }}> {{ _('Only administrators') }}</label>
+  </fieldset>
+  <button class="btn">{{ _('Save settings') }}</button>
+</form>
+<div class="box">
+  <h2>{{ _('E-mail') }}</h2>
+  <p>{% if mail_enabled %}✅ {{ _('SMTP is configured.') }}{% else %}⚠ {{ _('SMTP is not configured. Links must be shared manually and password resets are done by admins.') }}{% endif %}</p>
+  {% if mail_enabled %}
+  <form method="post" action="{{ url_for('admin_test_mail') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="btn btn-ghost">✉ {{ _('Send test e-mail to %(email)s', email=user.email) }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

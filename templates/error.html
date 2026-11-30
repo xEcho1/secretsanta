@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow box center">
+  <h1>{{ error.code }}</h1>
+  <p>{% if error.code == 404 %}{{ _('Page not found.') }}{% elif error.code == 403 %}{{ _('You are not allowed to do this.') }}{% else %}{{ error.description }}{% endif %}</p>
+  <p><a class="btn" href="{{ url_for('index') }}">{{ _('To the start page') }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<div class="group-head">
+  <h1>{{ grp.name }}</h1>
+  <p class="meta">
+    {% if grp.budget %}<span>💶 {{ _('Budget') }}: <b>{{ grp.budget }}</b></span>{% endif %}
+    {% if grp.exchange_date %}<span>📅 {{ _('Gift exchange') }}: <b>{{ grp.exchange_date }}</b></span>{% endif %}
+    {% if grp.status == 'drawn' %}<span class="tag tag-green">{{ _('Drawn') }}</span>{% else %}<span class="tag">{{ _('Open') }}</span>{% endif %}
+  </p>
+  {% if grp.description %}<div class="desc">{{ grp.description|linkify }}</div>{% endif %}
+</div>

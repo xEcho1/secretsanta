@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ _('Manage') }} {{ grp.name }} · {% endblock %}
+{% macro action(mid, act, label, cls='linkbtn', confirm=None) -%}
+  <form method="post" action="{{ url_for('member_action', gid=grp.id, mid=mid, action=act) }}" class="inline"
+        {% if confirm %}onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ confirm }}"{% endif %}>
+    {{ m.csrf() }}<button class="{{ cls }}">{{ label }}</button>
+  </form>
+{%- endmacro %}
+{% block content %}
+<p><a href="{{ url_for('group_view', gid=grp.id) }}">← {{ _('Back to group') }}</a></p>
+<h1>⚙ {{ grp.name }}</h1>
+
+{# ---------------- draw ---------------- #}
+<section class="box draw-box">
+  <h2>🎲 {{ _('Draw') }}</h2>
+  {% if grp.status == 'open' %}
+    <p>{{ _('%(n)s people take part in the draw.', n=n_participants) }}
+      {% if pending %}<b>{{ _('There are still %(n)s open join requests.', n=pending|length) }}</b>{% endif %}</p>
+    <form method="post" action="{{ url_for('group_draw', gid=grp.id) }}" onsubmit="return confirm(this.dataset.confirm)"
+          data-confirm="{{ _('Draw names now? Joining will be closed afterwards.') }}">
+      {{ m.csrf() }}<button class="btn btn-big" {{ 'disabled' if n_participants < 2 }}>🎲 {{ _('Draw names now') }}</button>
+    </form>
+  {% else %}
+    <p>✅ {{ _('Names were drawn on %(date)s.', date=grp.drawn_at[:16]) }}
+       {{ _('%(seen)s of %(total)s have looked at their draw.', seen=viewed.values()|select|list|length, total=viewed|length) }}</p>
+    <p class="muted small">{{ _('Nobody – not even you – can see the full list of who drew whom.') }}</p>
+    <form method="post" action="{{ url_for('group_reset', gid=grp.id) }}" class="inline" onsubmit="return confirm(this.dataset.confirm)"
+          data-confirm="{{ _('Reset the draw? All assignments and anonymous messages will be deleted.') }}">
+      {{ m.csrf() }}<button class="btn btn-ghost">↺ {{ _('Reset draw') }}</button>
+    </form>
+  {% endif %}
+  {% if mail_enabled %}
+    <form method="post" action="{{ url_for('group_notify', gid=grp.id) }}" class="inline">
+      {{ m.csrf() }}<button class="btn btn-ghost">✉ {{ _('E-mail everyone their personal link') }}</button>
+    </form>
+    <div class="remind-row">
+      {% if grp.status == 'drawn' %}
+      <form method="post" action="{{ url_for('group_remind', gid=grp.id, kind='unviewed') }}" class="inline">
+        {{ m.csrf() }}<button class="btn btn-ghost btn-small" {{ 'disabled' if not n_unviewed }}>🔔 {{ _('Remind who has not revealed yet (%(n)s)', n=n_unviewed) }}</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('group_remind', gid=grp.id, kind='wishlist') }}" class="inline">
+        {{ m.csrf() }}<button class="btn btn-ghost btn-small" {{ 'disabled' if not n_nowish }}>📝 {{ _('Remind empty wishlists (%(n)s)', n=n_nowish) }}</button>
+      </form>
+    </div>
+    <p class="muted small">
+      {% if grp.remind_days and grp.exchange_date %}{{ _('Automatic reminder %(days)s day(s) before the gift exchange.', days=grp.remind_days) }}{% endif %}
+      {% if grp.auto_nudge %}{{ _('Automatic nudges are on.') }}{% endif %}
+    </p>
+  {% endif %}
+</section>
+
+{# ---------------- invite ---------------- #}
+<section class="box">
+  <h2>🔗 {{ _('Invite link') }}</h2>
+  <p class="muted small">{{ _('Share this link to let people find the group, even if it is not listed publicly.') }}</p>
+  <div class="copyrow"><input readonly value="{{ invite_link }}"><button type="button" class="btn btn-ghost copy">{{ _('Copy') }}</button></div>
+</section>
+
+{# ---------------- pending ---------------- #}
+{% if pending %}
+<section class="box highlight">
+  <h2>⏳ {{ _('Join requests') }}</h2>
+  <table>
+    {% for p in pending %}
+    <tr>
+      <td>{{ p.name }}{% if not p.user_id %} <span class="tag">{{ _('Guest') }}</span>{% endif %}</td>
+      <td class="muted">{{ p.email or '' }}</td>
+      <td class="right">
+        {{ action(p.id, 'approve', '✓ ' ~ _('Accept'), 'btn btn-small') }}
+        {{ action(p.id, 'reject', '✕ ' ~ _('Decline'), 'btn btn-small btn-ghost') }}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+{# ---------------- members ---------------- #}
+<section class="box" id="members">
+  <h2>👥 {{ _('Participants') }}</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>{{ _('Name') }}</th><th>{{ _('E-mail') }}</th><th>{{ _('Takes part') }}</th><th>{{ _('Wishlist') }}</th>
+      {% if grp.status == 'drawn' %}<th>{{ _('Seen') }}</th>{% endif %}<th></th></tr></thead>
+    {% for p in active %}
+    <tr>
+      <td>{{ p.name }}
+        {% if p.role == 'master' %}<span class="tag tag-gold">{{ _('Wichtelmaster') }}</span>{% endif %}
+        {% if not p.user_id %}<span class="tag">{{ _('Guest') }}</span>{% endif %}</td>
+      <td class="muted small">{{ p.email or '–' }}</td>
+      <td>{% if grp.status == 'open' %}{{ action(p.id, 'participates', '✓' if p.participates else '✕', 'linkbtn') }}{% else %}{{ '✓' if p.participates else '✕' }}{% endif %}</td>
+      <td>{{ '✓' if p.wishlist.strip() else '–' }}</td>
+      {% if grp.status == 'drawn' %}<td>{% if p.id in viewed %}{{ '👀' if viewed[p.id] else '–' }}{% endif %}</td>{% endif %}
+      <td class="right actions">
+        {% if not p.user_id %}
+          <button type="button" class="linkbtn copy" data-copy="{{ links[p.id] }}" title="{{ _('Copy personal link') }}">🔗 {{ _('Link') }}</button>
+          {{ action(p.id, 'newlink', '↻', 'linkbtn', _('Create a new link? The old one stops working.')) }}
+        {% endif %}
+        {% if p.user_id %}
+          {% if p.role == 'master' %}{{ action(p.id, 'demote', _('Remove master role'), 'linkbtn') }}
+          {% else %}{{ action(p.id, 'promote', _('Make Wichtelmaster'), 'linkbtn') }}{% endif %}
+        {% endif %}
+        {% if grp.status == 'open' %}{{ action(p.id, 'remove', '🗑', 'linkbtn danger-text', _('Remove %(name)s from the group?', name=p.name)) }}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="muted small">{{ _('Guests have no account – they use their personal link. Send it to them privately (it reveals their draw!).') }}</p>
+
+  {% if grp.status == 'open' %}
+  <form method="post" action="{{ url_for('add_guest', gid=grp.id) }}">
+    {{ m.csrf() }}
+    <label>{{ _('Add participants without account (one per line, optionally with e-mail)') }}
+      <textarea name="names" rows="3" placeholder="Anna&#10;Ben, ben@example.com&#10;Clara <clara@example.com>"></textarea>
+    </label>
+    <button class="btn btn-ghost">+ {{ _('Add') }}</button>
+  </form>
+  {% endif %}
+</section>
+
+{# ---------------- forbidden pairs ---------------- #}
+<section class="box" id="forbidden">
+  <h2>🚫 {{ _('Exclusions') }}</h2>
+  <p class="muted small">{{ _('e.g. couples or people who drew each other last year.') }}</p>
+  {% if forbidden %}
+  <ul class="pairs">
+    {% for f in forbidden %}
+    <li>{{ f.giver }} <span class="muted">{{ _('must not draw') }}</span> {{ f.receiver }}
+      <form method="post" action="{{ url_for('delete_forbidden', gid=grp.id, fid=f.id) }}" class="inline">
+        {{ m.csrf() }}<button class="linkbtn danger-text">✕</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{{ url_for('add_forbidden', gid=grp.id) }}" class="pairform">
+    {{ m.csrf() }}
+    <select name="giver" required>{% for p in active %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+    <span>{{ _('must not draw') }}</span>
+    <select name="receiver" required>{% for p in active %}<option value="{{ p.id }}" {{ 'selected' if loop.index == 2 }}>{{ p.name }}</option>{% endfor %}</select>
+    <label class="check"><input type="checkbox" name="mutual" value="1" checked> {{ _('and vice versa') }}</label>
+    <button class="btn btn-ghost">+ {{ _('Add') }}</button>
+  </form>
+</section>
+
+{# ---------------- settings ---------------- #}
+<section class="box">
+  <h2>🛠 {{ _('Settings') }}</h2>
+  <form method="post" action="{{ url_for('group_settings', gid=grp.id) }}">
+    {{ m.csrf() }}
+    {% include "_group_form.html" %}
+    <label class="check"><input type="checkbox" name="new_invite" value="1"> {{ _('Create a new invite link (the old one stops working)') }}</label>
+    <button class="btn">{{ _('Save settings') }}</button>
+  </form>
+</section>
+
+<section class="box danger">
+  <h2>{{ _('Delete group') }}</h2>
+  <form method="post" action="{{ url_for('group_delete', gid=grp.id) }}">
+    {{ m.csrf() }}
+    <label>{{ _('Type the group name to confirm') }} <input name="confirm_name" required></label>
+    <button class="btn btn-danger">{{ _('Delete group permanently') }}</button>
+  </form>
+</section>
+{% endblock %}

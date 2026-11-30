@@ -1,0 +1,82 @@
+{# personal area of one membership; expects `ctx` from membership_context() and macros as `m` #}
+{% set mem = ctx.mem %}{% set grp = ctx.grp %}
+{% set tok = mem.token %}
+
+{% if mem.status == 'pending' %}
+  <div class="box"><p>⏳ {{ _('Your request is waiting for the Wichtelmaster’s approval.') }}</p></div>
+{% endif %}
+
+{% if ctx.assignment %}
+<section class="box draw" id="draw">
+  <h2>🎅 {{ _('Your Wichtel draw') }}</h2>
+  {% if ctx.assignment.viewed_at %}
+    <p class="reveal">{{ _('You are the secret Wichtel for') }}<br><strong>{{ ctx.receiver.name }}</strong></p>
+    <h3>{{ _('Their wishlist') }}</h3>
+    {% if ctx.receiver.wishlist.strip() %}
+      <div class="wishlist-view">{{ ctx.receiver.wishlist|linkify }}</div>
+    {% else %}
+      <p class="muted">{{ _('No wishes entered yet – ask anonymously below!') }}</p>
+    {% endif %}
+  {% else %}
+    <p>{{ _('The names have been drawn. Make sure nobody is looking over your shoulder…') }}</p>
+    <form method="post" action="{{ url_for('personal_reveal', token=tok) }}">
+      {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.path }}">
+      <button class="btn btn-big">🎁 {{ _('Reveal my Wichtel') }}</button>
+    </form>
+  {% endif %}
+</section>
+{% elif grp.status == 'drawn' and mem.status == 'active' %}
+  <div class="box"><p class="muted">{{ _('You are not part of this draw.') }}</p></div>
+{% elif mem.status == 'active' %}
+  <div class="box"><p>❄ {{ _('The names have not been drawn yet. You will see your Wichtel here once the Wichtelmaster starts the draw.') }}</p></div>
+{% endif %}
+
+<section class="box" id="wishlist">
+  <h2>📝 {{ _('My wishlist') }}</h2>
+  <p class="muted">{{ _('Only the person who draws you can see this.') }}</p>
+  <form method="post" action="{{ url_for('personal_wishlist', token=tok) }}">
+    {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.path }}">
+    {{ m.wishlist_field(mem.wishlist, ctx.prev_wishlists) }}
+    <button class="btn">{{ _('Save wishlist') }}</button>
+  </form>
+</section>
+
+{% if ctx.assignment and ctx.assignment.viewed_at or ctx.has_santa %}
+<section class="box" id="chat">
+  <h2>💬 {{ _('Anonymous messages') }}</h2>
+  <div class="grid2">
+    {% if ctx.assignment and ctx.assignment.viewed_at %}
+    <div>
+      <h3>{{ _('With %(name)s', name=ctx.receiver.name) }}</h3>
+      <p class="muted small">{{ _('They do not know it is you.') }}</p>
+      <div class="chat">
+        {% for msg in ctx.msgs_santa %}
+          <div class="msg {{ 'mine' if msg.sender == 'santa' }}">{{ msg.body|linkify }}<span>{{ msg.created_at[:16] }}</span></div>
+        {% else %}<p class="muted small">{{ _('No messages yet.') }}</p>{% endfor %}
+      </div>
+      <form method="post" action="{{ url_for('personal_message', token=tok) }}" class="chat-form">
+        {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.path }}"><input type="hidden" name="as" value="santa">
+        <input name="body" required maxlength="2000" placeholder="{{ _('e.g. Which size do you wear?') }}">
+        <button class="btn">{{ _('Send') }}</button>
+      </form>
+    </div>
+    {% endif %}
+    {% if ctx.has_santa %}
+    <div>
+      <h3>{{ _('With your secret Wichtel') }}</h3>
+      <p class="muted small">{{ _('You do not know who it is – but you can answer questions.') }}</p>
+      <div class="chat">
+        {% for msg in ctx.msgs_giftee %}
+          <div class="msg {{ 'mine' if msg.sender == 'giftee' }}">{{ msg.body|linkify }}<span>{{ msg.created_at[:16] }}</span></div>
+        {% else %}<p class="muted small">{{ _('No messages yet.') }}</p>{% endfor %}
+      </div>
+      <form method="post" action="{{ url_for('personal_message', token=tok) }}" class="chat-form">
+        {{ m.csrf() }}<input type="hidden" name="next" value="{{ request.path }}"><input type="hidden" name="as" value="giftee">
+        <input name="body" required maxlength="2000" placeholder="{{ _('Write to your Wichtel') }}">
+        <button class="btn">{{ _('Send') }}</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

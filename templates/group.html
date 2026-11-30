@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ grp.name }} · {% endblock %}
+{% block content %}
+{% include "_group_header.html" %}
+
+{% if manage %}
+  <p><a class="btn btn-gold" href="{{ url_for('group_manage', gid=grp.id) }}">⚙ {{ _('Manage group') }}</a></p>
+{% endif %}
+
+{% if ctx %}
+  {% include "_membership.html" %}
+  <details class="box">
+    <summary>🔗 {{ _('My personal link (for your phone, works without login)') }}</summary>
+    <p class="muted small">{{ _('Anyone with this link sees your draw. Do not share it.') }}</p>
+    <div class="copyrow"><input readonly value="{{ ctx.link }}"><button type="button" class="btn btn-ghost copy">{{ _('Copy') }}</button></div>
+  </details>
+{% elif mem and mem.status == 'pending' %}
+  <div class="box"><p>⏳ {{ _('Your request is waiting for the Wichtelmaster’s approval.') }}</p></div>
+{% elif not mem %}
+  <section class="box">
+    <h2>{{ _('Join this group') }}</h2>
+    {% if grp.status == 'drawn' %}
+      <p class="muted">{{ _('The draw has already happened – joining is no longer possible.') }}</p>
+    {% elif grp.join_mode == 'closed' %}
+      <p class="muted">{{ _('This group does not accept new members.') }}</p>
+    {% elif user %}
+      <form method="post" action="{{ url_for('group_join', gid=grp.id) }}">
+        {{ m.csrf() }}
+        {{ m.wishlist_field('', prev_wishlists) }}
+        <button class="btn">{{ _('Join') if grp.join_mode == 'open' else _('Ask to join') }}</button>
+      </form>
+    {% else %}
+      <p><a class="btn" href="{{ url_for('login', next=request.path) }}">{{ _('Log in to join') }}</a></p>
+      {% if grp.guest_join %}
+        <h3>{{ _('…or join without an account') }}</h3>
+        <form method="post" action="{{ url_for('group_join_guest', gid=grp.id) }}">
+          {{ m.csrf() }}
+          <div class="grid2">
+            <label>{{ _('Name') }} <input name="name" required maxlength="80"></label>
+            <label>{{ _('E-mail (optional, to receive your link)') }} <input type="email" name="email"></label>
+          </div>
+          {{ m.wishlist_field('', []) }}
+          <p class="muted small">{{ _('You will get a personal secret link. Bookmark it – it is your only way back in.') }}</p>
+          <button class="btn">{{ _('Join') if grp.join_mode == 'open' else _('Ask to join') }}</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endif %}
+
+<section class="box">
+  <h2>👥 {{ _('Participants') }} ({{ members|length }})</h2>
+  {% if show_names %}
+    <ul class="people">
+      {% for p in members %}<li>{{ p.name }}{% if p.role == 'master' %} <span class="tag tag-gold">{{ _('Wichtelmaster') }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{{ _('Wichtelmaster') }}: {{ masters|map(attribute='name')|join(', ') }}</p>
+  {% endif %}
+  {% if mem and grp.status == 'open' %}
+    <form method="post" action="{{ url_for('group_leave', gid=grp.id) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ _('Really leave this group?') }}">
+      {{ m.csrf() }}<button class="linkbtn danger-text">{{ _('Leave group') }}</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

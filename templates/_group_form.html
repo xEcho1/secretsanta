@@ -1,0 +1,26 @@
+{# shared group settings fields; expects `grp` #}
+<label>{{ _('Group name') }} <input name="name" required maxlength="120" value="{{ grp.name }}"></label>
+<label>{{ _('Description') }}
+  <textarea name="description" rows="3" placeholder="{{ _('e.g. Christmas party at the office, gifts are exchanged on the 20th') }}">{{ grp.description }}</textarea>
+</label>
+<div class="grid2">
+  <label>{{ _('Budget') }} <input name="budget" maxlength="60" placeholder="{{ _('e.g. 20 €') }}" value="{{ grp.budget }}"></label>
+  <label>{{ _('Gift exchange date') }} <input type="date" name="exchange_date" value="{{ grp.exchange_date }}"></label>
+</div>
+<fieldset>
+  <legend>{{ _('Who can join?') }}</legend>
+  <label class="radio"><input type="radio" name="join_mode" value="open" {{ 'checked' if grp.join_mode == 'open' }}> {{ _('Anyone, without approval') }}</label>
+  <label class="radio"><input type="radio" name="join_mode" value="approval" {{ 'checked' if grp.join_mode == 'approval' }}> {{ _('Anyone can ask, the Wichtelmaster approves') }}</label>
+  <label class="radio"><input type="radio" name="join_mode" value="closed" {{ 'checked' if grp.join_mode == 'closed' }}> {{ _('Nobody – the Wichtelmaster adds participants') }}</label>
+</fieldset>
+<label class="check"><input type="checkbox" name="listed" value="1" {{ 'checked' if grp.listed }}> {{ _('Show in the public group list (otherwise only reachable via invite link)') }}</label>
+<label class="check"><input type="checkbox" name="guest_join" value="1" {{ 'checked' if grp.guest_join }}> {{ _('Allow joining without an account (name + optional e-mail, personal secret link)') }}</label>
+<label class="check"><input type="checkbox" name="single_cycle" value="1" {{ 'checked' if grp.single_cycle }}> {{ _('Draw one big circle (A → B → C → … → A), no mutual pairs') }}</label>
+<fieldset>
+  <legend>✉ {{ _('E-mail reminders') }}</legend>
+  <label>{{ _('Remind everyone this many days before the gift exchange (comma-separated, 0 = on the day)') }}
+    <input name="remind_days" value="{{ grp.remind_days }}" placeholder="7,1" pattern="[0-9 ,;]*">
+  </label>
+  <label class="check"><input type="checkbox" name="auto_nudge" value="1" {{ 'checked' if grp.auto_nudge }}> {{ _('Automatically remind people who have not revealed their draw or whose wishlist is empty') }}</label>
+  {% if not mail_enabled %}<p class="muted small">⚠ {{ _('E-mail is not configured on this server, so no reminders will be sent.') }}</p>{% endif %}
+</fieldset>

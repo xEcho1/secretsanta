@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ u.name }} · {% endblock %}
+{% block content %}
+{% include "_admin_nav.html" %}
+<div class="grid2">
+  <form method="post" class="box">
+    {{ m.csrf() }}
+    <h2>{{ u.name }}</h2>
+    <label>{{ _('Name') }} <input name="name" required value="{{ u.name }}"></label>
+    <label>{{ _('E-mail') }} <input type="email" name="email" required value="{{ u.email }}"></label>
+    <label>{{ _('Set new password (leave empty to keep)') }} <input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+    <label class="check"><input type="checkbox" name="is_admin" value="1" {{ 'checked' if u.is_admin }} {{ 'disabled' if u.id == user.id }}> {{ _('Site administrator') }}</label>
+    <button class="btn">{{ _('Save') }}</button>
+  </form>
+  <div class="box">
+    <h2>{{ _('Groups') }}</h2>
+    <ul>
+      {% for gr in groups %}
+      <li><a href="{{ url_for('group_manage', gid=gr.id) }}">{{ gr.name }}</a>
+        {% if gr.role == 'master' %}<span class="tag tag-gold">{{ _('Wichtelmaster') }}</span>{% endif %}
+        {% if gr.my_status == 'pending' %}<span class="tag">{{ _('Request pending') }}</span>{% endif %}</li>
+      {% else %}<li class="muted">–</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% if u.id != user.id %}
+<form method="post" class="box danger" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ _('Really delete this user?') }}">
+  {{ m.csrf() }}<input type="hidden" name="action" value="delete">
+  <p class="muted">{{ _('Group entries are kept as guest entries so draws stay valid.') }}</p>
+  <button class="btn btn-danger">{{ _('Delete user') }}</button>
+</form>
+{% endif %}
+{% endblock %}

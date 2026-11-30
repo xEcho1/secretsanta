@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}{{ _('New group') }} · {% endblock %}
+{% block content %}
+<div class="narrow box">
+  <h1>{{ _('New group') }}</h1>
+  <form method="post">
+    {{ m.csrf() }}
+    {% include "_group_form.html" %}
+    <label class="check"><input type="checkbox" name="participate" value="1" checked> {{ _('I take part in the draw myself') }}</label>
+    <button class="btn">{{ _('Create group') }}</button>
+  </form>
+</div>
+{% endblock %}
