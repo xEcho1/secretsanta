@@ -27,8 +27,9 @@
         <a href="{{ url_for('login', next=request.path) }}">{{ _('Log in') }}</a>
         {% if settings.registration_open == '1' %}<a href="{{ url_for('register', next=request.path) }}">{{ _('Register') }}</a>{% endif %}
       {% endif %}
-      <span class="langs">
-        {% for code in LANGS %}<a href="{{ url_for('set_lang', code=code, next=request.full_path) }}" class="{{ 'active' if code == lang }}">{{ code|upper }}</a>{% endfor %}
+      <span class="langs" title="{{ _('Language') }}">
+        {% for code in LANGS %}<a href="{{ url_for('set_lang', code=code, next=request.full_path) }}" class="{{ 'active' if code == lang }}"
+           {% if code == lang %}aria-current="true"{% endif %} lang="{{ code }}" title="{{ {'de': 'Deutsch', 'en': 'English'}.get(code, code) }}">{{ code|upper }}</a>{% endfor %}
       </span>
     </nav>
   </div>
