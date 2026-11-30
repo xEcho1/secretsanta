@@ -151,3 +151,6 @@ td.actions .linkbtn { white-space: nowrap; margin: 1px 2px; }
 .searchrow { display: flex; gap: 8px; margin-bottom: 14px; } .searchrow input { margin: 0; }
 details summary { cursor: pointer; font-weight: 500; }
 .remind-row { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+/* draw box: give stacked action buttons room to breathe */
+.draw-box > form { display: inline-block; margin: 0 8px 14px 0; vertical-align: middle; }
+.draw-box > form:has(.btn-big) { display: block; margin-bottom: 18px; }
