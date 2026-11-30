@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% import "macros.html" as m with context %}
 {% block title %}{{ _('Manage') }} {{ grp.name }} · {% endblock %}
-{% macro action(mid, act, label, cls='linkbtn', confirm=None) -%}
+{% macro action(mid, act, label, cls='linkbtn', confirm=None, title=None) -%}
   <form method="post" action="{{ url_for('member_action', gid=grp.id, mid=mid, action=act) }}" class="inline"
         {% if confirm %}onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ confirm }}"{% endif %}>
-    {{ m.csrf() }}<button class="{{ cls }}">{{ label }}</button>
+    {{ m.csrf() }}<button class="{{ cls }}"{% if title %} title="{{ title }}"{% endif %}>{{ label }}</button>
   </form>
 {%- endmacro %}
 {% block content %}
@@ -90,19 +90,25 @@
         {% if p.role == 'master' %}<span class="tag tag-gold">{{ _('Wichtelmaster') }}</span>{% endif %}
         {% if not p.user_id %}<span class="tag">{{ _('Guest') }}</span>{% endif %}</td>
       <td class="muted small">{{ p.email or '–' }}</td>
-      <td>{% if grp.status == 'open' %}{{ action(p.id, 'participates', '✓' if p.participates else '✕', 'linkbtn') }}{% else %}{{ '✓' if p.participates else '✕' }}{% endif %}</td>
+      <td>{% if grp.status == 'open' %}{{ action(p.id, 'participates', '✓' if p.participates else '✕', 'linkbtn',
+            title=_('Takes part in the draw – click to exclude from the draw') if p.participates else _('Does not take part in the draw – click to include')) }}{% else %}{{ '✓' if p.participates else '✕' }}{% endif %}</td>
       <td>{{ '✓' if p.wishlist.strip() else '–' }}</td>
       {% if grp.status == 'drawn' %}<td>{% if p.id in viewed %}{{ '👀' if viewed[p.id] else '–' }}{% endif %}</td>{% endif %}
       <td class="right actions">
         {% if not p.user_id %}
-          <button type="button" class="linkbtn copy" data-copy="{{ links[p.id] }}" title="{{ _('Copy personal link') }}">🔗 {{ _('Link') }}</button>
-          {{ action(p.id, 'newlink', '↻', 'linkbtn', _('Create a new link? The old one stops working.')) }}
+          <button type="button" class="linkbtn copy" data-copy="{{ links[p.id] }}"
+                  title="{{ _('Copy the secret personal link of %(name)s to send it to them', name=p.name) }}">🔗 {{ _('Copy link') }}</button>
+          {{ action(p.id, 'newlink', '↻ ' ~ _('New link'), 'linkbtn', _('Create a new link? The old one stops working.'),
+                    title=_('Create a new personal link, e.g. if the old one was shared by mistake. The old link stops working.')) }}
         {% endif %}
         {% if p.user_id %}
-          {% if p.role == 'master' %}{{ action(p.id, 'demote', _('Remove master role'), 'linkbtn') }}
-          {% else %}{{ action(p.id, 'promote', _('Make Wichtelmaster'), 'linkbtn') }}{% endif %}
+          {% if p.role == 'master' %}{{ action(p.id, 'demote', _('Remove master role'), 'linkbtn',
+                    title=_('%(name)s will no longer be able to manage this group', name=p.name)) }}
+          {% else %}{{ action(p.id, 'promote', _('Make Wichtelmaster'), 'linkbtn',
+                    title=_('%(name)s will also be able to manage this group', name=p.name)) }}{% endif %}
         {% endif %}
-        {% if grp.status == 'open' %}{{ action(p.id, 'remove', '🗑', 'linkbtn danger-text', _('Remove %(name)s from the group?', name=p.name)) }}{% endif %}
+        {% if grp.status == 'open' %}{{ action(p.id, 'remove', '🗑 ' ~ _('Remove'), 'linkbtn danger-text', _('Remove %(name)s from the group?', name=p.name),
+                    title=_('Remove %(name)s from the group', name=p.name)) }}{% endif %}
       </td>
     </tr>
     {% endfor %}

@@ -286,6 +286,20 @@ DE = {
         "Hallo %(name)s,\n\ndeine Wunschliste für \"%(group)s\" ist noch leer. Hilf deinem Wichtel und trag ein paar Ideen ein:\n%(link)s\n",
     "Remind empty wishlists (%(n)s)": "An leere Wunschlisten erinnern (%(n)s)",
     "Close": "Schließen",
+    "Copy link": "Link kopieren",
+    "New link": "Neuer Link",
+    "Remove": "Entfernen",
+    "Copy the secret personal link of %(name)s to send it to them":
+        "Geheimen persönlichen Link von %(name)s kopieren, um ihn zu verschicken",
+    "Create a new personal link, e.g. if the old one was shared by mistake. The old link stops working.":
+        "Neuen persönlichen Link erstellen, z. B. wenn der alte versehentlich weitergegeben wurde. Der alte Link funktioniert dann nicht mehr.",
+    "%(name)s will no longer be able to manage this group": "%(name)s kann diese Gruppe dann nicht mehr verwalten",
+    "%(name)s will also be able to manage this group": "%(name)s kann diese Gruppe dann ebenfalls verwalten",
+    "Remove %(name)s from the group": "%(name)s aus der Gruppe entfernen",
+    "Takes part in the draw – click to exclude from the draw":
+        "Nimmt an der Auslosung teil – klicken, um von der Auslosung auszuschließen",
+    "Does not take part in the draw – click to include":
+        "Nimmt nicht an der Auslosung teil – klicken, um wieder aufzunehmen",
     "First reminder": "Erste Erinnerung",
     "Second reminder": "Zweite Erinnerung",
     "Days before the gift exchange. 0 = on the day itself, empty = no reminder.":
