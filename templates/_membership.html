@@ -28,7 +28,8 @@
 {% elif grp.status == 'drawn' and mem.status == 'active' %}
   <div class="box"><p class="muted">{{ _('You are not part of this draw.') }}</p></div>
 {% elif mem.status == 'active' %}
-  <div class="box"><p>❄ {{ _('The names have not been drawn yet. You will see your Wichtel here once the Wichtelmaster starts the draw.') }}</p></div>
+  <div class="box"><p>❄ {{ _('The names have not been drawn yet. You will see your Wichtel here once the Wichtelmaster starts the draw.') }}</p>
+    <p class="muted small">💬 {{ _('After the draw you can send anonymous messages to the person you drew here, e.g. to ask about sizes or wishes. Your own Wichtel can write to you too, without revealing who they are.') }}</p></div>
 {% endif %}
 
 <section class="box" id="wishlist">
