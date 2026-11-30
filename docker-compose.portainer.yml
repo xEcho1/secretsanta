@@ -9,12 +9,15 @@ services:
     container_name: wichtel
     restart: unless-stopped
     environment:
-      - TZ=Europe/Berlin
+      - TZ=${TZ:-Europe/Berlin}
       - DATA_DIR=/data
       - BASE_URL=https://${WICHTEL_DOMAIN:-wichtel.jeanhomeassistant.de}
-      - BEHIND_PROXY=1
-      - COOKIE_SECURE=1
-      - REAL_IP_HEADER=CF-Connecting-IP
+      - BEHIND_PROXY=${BEHIND_PROXY:-1}
+      - COOKIE_SECURE=${COOKIE_SECURE:-1}
+      - REAL_IP_HEADER=${REAL_IP_HEADER:-CF-Connecting-IP}
+      - SECRET_KEY=${SECRET_KEY:-}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
       - DEFAULT_LANG=${DEFAULT_LANG:-de}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-}
       - SMTP_HOST=${SMTP_HOST:-}
@@ -26,6 +29,7 @@ services:
       - SMTP_FROM_NAME=${SMTP_FROM_NAME:-Wichtel}
       - REMINDERS=${REMINDERS:-1}
       - REMINDER_HOUR=${REMINDER_HOUR:-9}
+      - REMINDER_INTERVAL=${REMINDER_INTERVAL:-1800}
     volumes:
       - wichtel-data:/data
     networks:
