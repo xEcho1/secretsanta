@@ -145,10 +145,19 @@ def _security_headers(resp):
     return resp
 
 
+def _asset_version():
+    """Changes whenever a static file changes, so browsers fetch fresh CSS/JS after an update."""
+    folder = os.path.join(BASE_DIR, "static")
+    return str(int(max(os.path.getmtime(os.path.join(folder, f)) for f in os.listdir(folder))))
+
+
+ASSET_V = _asset_version()
+
+
 @app.context_processor
 def _inject():
     return dict(_=_, csrf_token=csrf_token, settings=g.settings, user=g.user,
-                lang=g.lang, LANGS=LANGS, mail_enabled=mailer.configured())
+                lang=g.lang, LANGS=LANGS, mail_enabled=mailer.configured(), asset_v=ASSET_V)
 
 
 @app.template_filter("linkify")
