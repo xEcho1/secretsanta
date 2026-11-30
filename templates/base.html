@@ -34,12 +34,20 @@
   </div>
 </header>
 <main class="wrap">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for cat, msg in messages %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}
-  {% endwith %}
   {% block content %}{% endblock %}
 </main>
 <footer class="wrap footer">❄ {{ settings.site_title }}</footer>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+<div class="toasts" aria-live="polite">
+  {% for cat, msg in messages %}
+  <div class="toast flash-{{ cat }}" role="{{ 'alert' if cat == 'error' else 'status' }}">
+    <span class="toast-icon">{{ {'error': '⚠', 'success': '✓'}.get(cat, 'ℹ') }}</span>
+    <span class="toast-msg">{{ msg }}</span>
+    <button type="button" class="toast-close" aria-label="{{ _('Close') }}">✕</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}{% endwith %}
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

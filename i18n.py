@@ -285,6 +285,7 @@ DE = {
     "Hello %(name)s,\n\nyour wishlist for \"%(group)s\" is still empty. Help your Wichtel and add a few ideas:\n%(link)s\n":
         "Hallo %(name)s,\n\ndeine Wunschliste für \"%(group)s\" ist noch leer. Hilf deinem Wichtel und trag ein paar Ideen ein:\n%(link)s\n",
     "Remind empty wishlists (%(n)s)": "An leere Wunschlisten erinnern (%(n)s)",
+    "Close": "Schließen",
     "First reminder": "Erste Erinnerung",
     "Second reminder": "Zweite Erinnerung",
     "Days before the gift exchange. 0 = on the day itself, empty = no reminder.":

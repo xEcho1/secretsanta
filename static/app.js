@@ -9,6 +9,16 @@ document.querySelectorAll('select.wish-autofill').forEach(function (sel) {
   });
 });
 
+// Toast messages: close button; success/info fade out by themselves, errors stay until closed
+document.querySelectorAll('.toast').forEach(function (t) {
+  var close = function () {
+    t.classList.add('hide');
+    setTimeout(function () { t.remove(); }, 300);
+  };
+  t.querySelector('.toast-close').addEventListener('click', close);
+  if (!t.classList.contains('flash-error')) setTimeout(close, 6000);
+});
+
 // Copy buttons: data-copy="..." or the input next to the button
 document.querySelectorAll('.copy').forEach(function (btn) {
   btn.addEventListener('click', function () {
