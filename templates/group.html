@@ -41,7 +41,8 @@
             <label>{{ _('E-mail (optional, to receive your link)') }} <input type="email" name="email"></label>
           </div>
           {{ m.wishlist_field('', []) }}
-          <p class="muted small">{{ _('You will get a personal secret link. Bookmark it – it is your only way back in.') }}</p>
+          <p class="muted small">{{ _('You will get a personal secret link. Bookmark it – it is your only way back in.') }}
+            {% if mail_enabled %}{{ _('If you enter your e-mail, we also send the link to you.') }}{% endif %}</p>
           <button class="btn">{{ _('Join') if grp.join_mode == 'open' else _('Ask to join') }}</button>
         </form>
       {% endif %}

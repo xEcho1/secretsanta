@@ -59,9 +59,11 @@
 </section>
 
 {# ---------------- pending ---------------- #}
-{% if pending %}
-<section class="box highlight">
-  <h2>⏳ {{ _('Join requests') }}</h2>
+<section class="box {{ 'highlight' if pending }}" id="requests">
+  <h2>⏳ {{ _('Join requests') }}{% if pending %} <span class="tag tag-gold">{{ pending|length }}</span>{% endif %}</h2>
+  {% if not pending %}
+  <p class="muted">{{ _('No open join requests.') }}</p>
+  {% else %}
   <table>
     {% for p in pending %}
     <tr>
@@ -74,8 +76,8 @@
     </tr>
     {% endfor %}
   </table>
+  {% endif %}
 </section>
-{% endif %}
 
 {# ---------------- members ---------------- #}
 <section class="box" id="members">

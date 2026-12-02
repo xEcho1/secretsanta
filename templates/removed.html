@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ grp.name }} · {% endblock %}
+{% block content %}
+<div class="narrow box center">
+  {% if gone.reason == 'declined' %}
+    <h1>🙁 {{ _('Request declined') }}</h1>
+    <p>{{ _('The Wichtelmaster has declined your request to join "%(group)s".', group=grp.name) }}</p>
+  {% else %}
+    <h1>👋 {{ _('Removed from the group') }}</h1>
+    <p>{{ _('The Wichtelmaster has removed you from "%(group)s". Your personal link no longer works.', group=grp.name) }}</p>
+  {% endif %}
+  <p class="muted small">{{ _('If you think this is a mistake, please contact the Wichtelmaster.') }}</p>
+  <p>
+    {% if grp.listed %}<a class="btn btn-ghost" href="{{ url_for('group_view', gid=grp.id) }}">{{ _('To the group') }}</a>{% endif %}
+    <a class="btn" href="{{ url_for('index') }}">{{ _('To the start page') }}</a>
+  </p>
+</div>
+{% endblock %}

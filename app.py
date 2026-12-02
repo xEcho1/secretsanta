@@ -8,7 +8,7 @@ import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
 
-from flask import (Flask, abort, flash, g, redirect, render_template, request,
+from flask import (Flask, abort, flash, g, make_response, redirect, render_template, request,
                    session, url_for)
 from markupsafe import Markup, escape
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -629,7 +629,10 @@ def group_join_guest(gid):
                       name=name, group=grp["name"], link=personal_link(token)))
     session.setdefault("my_tokens", [])
     session["my_tokens"] = (session["my_tokens"] + [token])[-20:]
-    flash(_("Bookmark this page! It is your personal secret link."), "info")
+    if email and mailer.configured():
+        flash(_("Bookmark this page! It is your personal secret link – we have also sent it to %(email)s.", email=email), "info")
+    else:
+        flash(_("Bookmark this page! It is your personal secret link."), "info")
     return redirect(url_for("personal", token=token))
 
 
@@ -655,6 +658,11 @@ def group_leave(gid):
 def _mem_by_token(token):
     mem = get_db().execute(MEMBER_SQL + " WHERE m.token = ?", (token,)).fetchone()
     if mem is None:
+        gone = get_db().execute("SELECT * FROM removed_links WHERE token = ?", (token,)).fetchone()
+        if gone is not None:
+            if request.method != "GET" or request.path.endswith("/messages"):
+                abort(410)
+            abort(make_response(render_template("removed.html", gone=gone, grp=get_group(gone["group_id"])), 410))
         abort(404)
     return mem
 
@@ -810,6 +818,9 @@ def member_action(gid, mid, action):
         if m["role"] == "master" and len(masters_of(gid)) <= 1:
             flash(_("The last Wichtelmaster cannot be removed."), "error")
         else:
+            reason = "declined" if m["status"] == "pending" else "removed"
+            conn.execute("INSERT OR REPLACE INTO removed_links(token, group_id, name, reason) VALUES (?, ?, ?, ?)",
+                         (m["token"], gid, m["name"], reason))
             conn.execute("DELETE FROM memberships WHERE id = ?", (mid,))
             flash(_("%(name)s has been removed.", name=m["name"]), "info")
     elif action == "participates":

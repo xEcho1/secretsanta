@@ -83,6 +83,15 @@ CREATE TABLE IF NOT EXISTS reminder_log(
 );
 CREATE INDEX IF NOT EXISTS ix_reminder_member ON reminder_log(member_id, kind);
 
+-- personal links of people the Wichtelmaster declined/removed, so the link explains what happened instead of a 404
+CREATE TABLE IF NOT EXISTS removed_links(
+    token TEXT PRIMARY KEY,
+    group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    reason TEXT NOT NULL,                          -- declined | removed
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS password_resets(
     token TEXT PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

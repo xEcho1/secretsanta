@@ -286,6 +286,20 @@ DE = {
         "Hallo %(name)s,\n\ndeine Wunschliste für \"%(group)s\" ist noch leer. Hilf deinem Wichtel und trag ein paar Ideen ein:\n%(link)s\n",
     "Remind empty wishlists (%(n)s)": "An leere Wunschlisten erinnern (%(n)s)",
     "Close": "Schließen",
+    "Bookmark this page! It is your personal secret link – we have also sent it to %(email)s.":
+        "Speichere diese Seite als Lesezeichen! Das ist dein persönlicher geheimer Link – wir haben ihn dir auch an %(email)s geschickt.",
+    "If you enter your e-mail, we also send the link to you.": "Wenn du deine E-Mail-Adresse angibst, schicken wir dir den Link auch zu.",
+    "You also received this link by e-mail.": "Du hast diesen Link auch per E-Mail bekommen.",
+    "Request declined": "Anfrage abgelehnt",
+    "Removed from the group": "Aus der Gruppe entfernt",
+    "The Wichtelmaster has declined your request to join \"%(group)s\".":
+        "Der Wichtelmaster hat deine Beitrittsanfrage für \"%(group)s\" abgelehnt.",
+    "The Wichtelmaster has removed you from \"%(group)s\". Your personal link no longer works.":
+        "Der Wichtelmaster hat dich aus \"%(group)s\" entfernt. Dein persönlicher Link funktioniert nicht mehr.",
+    "If you think this is a mistake, please contact the Wichtelmaster.":
+        "Wenn du denkst, dass das ein Fehler ist, wende dich bitte an den Wichtelmaster.",
+    "To the group": "Zur Gruppe",
+    "No open join requests.": "Keine offenen Beitrittsanfragen.",
     "Message could not be sent. Please try again.": "Nachricht konnte nicht gesendet werden. Bitte versuche es noch einmal.",
     "Saved": "Gespeichert",
     "Unsaved changes": "Ungespeicherte Änderungen",
